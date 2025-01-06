@@ -14,15 +14,16 @@ import { ReactNode, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-interface MintTokenProps {
+interface TransferTokenProps {
   mintAddress: string;
   decimal: number;
   maxAmount: number;
   children: ReactNode;
 }
 
-export function TransferToken({ mintAddress, children, decimal, maxAmount }: MintTokenProps) {
+export function TransferToken({ mintAddress, children, decimal, maxAmount }: TransferTokenProps) {
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isOpen, setIsOpen] = useState(false)
 
   const { publicKey, signTransaction } = useWallet()
 
@@ -75,6 +76,7 @@ export function TransferToken({ mintAddress, children, decimal, maxAmount }: Min
           </div>
         )
       })
+      setIsOpen((false))
     }).catch((e) => {
       let description = "Something went wrong, try again later.";
       if (e instanceof Error) {
@@ -90,7 +92,7 @@ export function TransferToken({ mintAddress, children, decimal, maxAmount }: Min
   }
 
   return (
-    <ResponsiveDrawer smallSize trigger={children} title="Mint Tokens">
+    <ResponsiveDrawer open={isOpen} onOpenChange={(val) => setIsOpen(val)} smallSize trigger={children} title="Mint Tokens">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
           <FormField
@@ -124,7 +126,7 @@ export function TransferToken({ mintAddress, children, decimal, maxAmount }: Min
                   />
                 </FormControl>
                 <FormDescription>
-                  Amount to mint
+                  Amount to transfer
                 </FormDescription>
                 <FormMessage />
               </FormItem>
